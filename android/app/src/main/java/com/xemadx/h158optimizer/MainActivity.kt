@@ -78,8 +78,8 @@ class MainActivity : AppCompatActivity() {
             when {
                 p == "/api/detect" -> 200 to JSONObject().put("url", H158ApiClient.probeModemIp() ?: JSONObject.NULL).toString()
                 p == "/api/login" -> {
-                    val host = body.optString("host").ifEmpty { H158ApiClient.probeModemIp() ?: "https://192.168.70.1" }
-                    val user = body.optString("username", "Admin")
+                    val host = body.optString("host").trim().ifEmpty { H158ApiClient.probeModemIp() ?: "https://192.168.70.1" }
+                    val user = body.optString("username", "Admin").trim()
                     val pwd = body.optString("password", "")
                     SharedSession.client?.logout()
                     val c = H158ApiClient(host)

@@ -207,20 +207,18 @@ class H158ApiClient(rawUrl: String) {
             }
         } else {
             val cr = xmlToMap(chalRes)
-            val salt = hexToBytes(cr["salt"] ?: "")
-            val iter = cr["iterations"]?.toIntOrNull() ?: 1000
+            val proof = computeScramProof(
+                pwd,
+                cr["salt"] ?: "",
+                cr["iterations"]?.toIntOrNull() ?: 1000,
+                cnonce,
+                cr["servernonce"] ?: ""
+            )
             val snonce = cr["servernonce"] ?: ""
-            val spec = PBEKeySpec(pwd.toCharArray(), salt, iter, 256)
-            val salted = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-            val clientKey = hmacSha256("Client Key".toByteArray(Charsets.UTF_8), salted)
-            val storedKey = sha256(clientKey)
-            val authMsg = "$cnonce,$snonce,$snonce".toByteArray(Charsets.UTF_8)
-            val clientSig = hmacSha256(authMsg, storedKey)
-            val proof = ByteArray(clientKey.size) { i -> (clientKey[i].toInt() xor clientSig[i].toInt()).toByte() }.toHex()
             val authXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><request><clientproof>$proof</clientproof><finalnonce>$snonce</finalnonce></request>"
             val authRes = httpPostXml("/api/user/authentication_login", authXml)
             if (!authRes.contains("<serversignature>")) {
-                throw RuntimeException("نام کاربری یا رمز عبور اشتباه است: ${extractError(authRes)}")
+                throw RuntimeException(extractError(authRes))
             }
         }
 
@@ -848,8 +846,8 @@ class H158ApiClient(rawUrl: String) {
         private fun extractError(xml: String): String {
             val code = Regex("<code>(\\d+)</code>").find(xml)?.groupValues?.get(1) ?: "unknown"
             return when (code) {
-                "108006" -> "نام کاربری اشتباه است"
-                "108007" -> "رمز عبور اشتباه است"
+                "108006" -> "نام کاربری یا رمز عبور نادرست است (108006)"
+                "108007" -> "رمز عبور اشتباه است (108007)"
                 "100001" -> "پارامتر نامعتبر (100001)"
                 "100002" -> "روی این فریمور پشتیبانی نمی‌شود (100002)"
                 "100003" -> "دسترسی غیرمجاز (100003)"
@@ -858,6 +856,17 @@ class H158ApiClient(rawUrl: String) {
                 else -> "کد خطا $code"
             }
         }
+        internal fun computeScramProof(password: String, saltHex: String, iterations: Int, cnonce: String, snonce: String): String {
+            val salt = hexToBytes(saltHex)
+            val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
+            val salted = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+            val clientKey = hmacSha256(data = salted, key = "Client Key".toByteArray(Charsets.UTF_8))
+            val storedKey = sha256(clientKey)
+            val authMsg = "$cnonce,$snonce,$snonce".toByteArray(Charsets.UTF_8)
+            val clientSig = hmacSha256(data = storedKey, key = authMsg)
+            return ByteArray(clientKey.size) { i -> (clientKey[i].toInt() xor clientSig[i].toInt()).toByte() }.toHex()
+        }
+
         private fun sha256(b: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(b)
         private fun sha256Hex(b: ByteArray): String = sha256(b).toHex()
         private fun hmacSha256(data: ByteArray, key: ByteArray): ByteArray =

@@ -11,8 +11,8 @@ android {
         applicationId = "com.xemadx.h158optimizer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "2.1.0-ar"
+        versionCode = 3
+        versionName = "2.1.1-ar"
     }
 
     buildTypes {
@@ -44,4 +44,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
+    testImplementation("junit:junit:4.13.2")
 }

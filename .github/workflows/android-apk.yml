@@ -42,6 +42,10 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Run Unit Tests (SCRAM proof, band bitmasks, modes)
+        working-directory: android
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
+
       - name: Build Release APK (sideload-signed)
         working-directory: android
         run: gradle assembleRelease --no-daemon --stacktrace

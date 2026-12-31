@@ -345,7 +345,7 @@ svg.spark{width:100%;height:78px;background:#080e1c;border:1px solid var(--borde
     </div>
     <button id="loginBtn" class="btn primary" style="width:100%;padding:12px;font-size:.98rem" onclick="doLogin()">ورود به مودم</button>
     <p style="font-size:.77rem;color:var(--muted);margin:14px 0 0;text-align:center">
-      هیچ رمزی ذخیره نمی‌شود • کاملاً آفلاین و محلی روی <span class="ltr">127.0.0.1</span> • بدون دست‌کاری فریمور/آنلاک
+      هیچ رمزی ذخیره نمی‌شود • کاملاً آفلاین و ارتباط مستقیم با مودم • بدون دست‌کاری فریمور/آنلاک
     </p>
   </div>
 </div>
