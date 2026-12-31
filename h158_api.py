@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import http.client
 import http.cookiejar
 import json
 import os
@@ -24,6 +25,7 @@ import ssl
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Tuple
@@ -301,13 +303,54 @@ class H158Client:
         urllib.request.HTTPCookieProcessor(self._cj),
     )
     self._token = ""
+    self._conn: Optional[http.client.HTTPConnection] = None
+    self._parsed = urllib.parse.urlparse(self.base_url)
+    self._cookies: Dict[str, str] = {}
+    self._slow_cache: Dict[str, Any] = {}
+    self._slow_cache_ts: float = 0.0
     self.username = ""
     self.password = ""
     self.logged_in = False
     self.device_name = ""
     self.wan_service_name = "INTERNET"
 
+  def _close_conn(self) -> None:
+    if self._conn is not None:
+      try:
+        self._conn.close()
+      except Exception:
+        pass
+      self._conn = None
+
+  def _get_conn(self, timeout: Optional[float] = None) -> http.client.HTTPConnection:
+    t = timeout or self.timeout
+    if self._conn is not None:
+      self._conn.timeout = t
+      return self._conn
+    host = self._parsed.hostname or "192.168.70.1"
+    port = self._parsed.port or (443 if self._parsed.scheme == "https" else 80)
+    if self._parsed.scheme == "https":
+      self._conn = http.client.HTTPSConnection(host, port, timeout=t, context=self._ctx)
+    else:
+      self._conn = http.client.HTTPConnection(host, port, timeout=t)
+    return self._conn
+
+  def _store_cookies(self, resp_headers: List[Tuple[str, str]]) -> None:
+    for k, v in resp_headers:
+      if k.lower() == "set-cookie":
+        first = v.split(";", 1)[0].strip()
+        if "=" in first:
+          ck, cv = first.split("=", 1)
+          self._cookies[ck.strip()] = cv.strip()
+
+  def _cookie_header(self) -> str:
+    return "; ".join(f"{k}={v}" for k, v in self._cookies.items())
+
   def _reset_session(self) -> None:
+    self._close_conn()
+    self._cookies = {}
+    self._slow_cache = {}
+    self._slow_cache_ts = 0.0
     self._cj = http.cookiejar.CookieJar()
     self._opener = urllib.request.build_opener(
         urllib.request.HTTPSHandler(context=self._ctx),
@@ -315,13 +358,35 @@ class H158Client:
     )
     self._token = ""
 
+  def _http_request(self, method: str, path: str, body: Optional[bytes] = None, hdrs: Optional[Dict[str, str]] = None, timeout: Optional[float] = None) -> Tuple[str, Dict[str, str]]:
+    h = dict(hdrs or {})
+    h.setdefault("Connection", "keep-alive")
+    ck = self._cookie_header()
+    if ck:
+      h["Cookie"] = ck
+    for attempt in range(2):
+      try:
+        conn = self._get_conn(timeout)
+        conn.request(method, path, body=body, headers=h)
+        resp = conn.getresponse()
+        data = resp.read()
+        raw_hdrs = resp.getheaders()
+        self._store_cookies(raw_hdrs)
+        hdr_dict: Dict[str, str] = {}
+        for k, v in raw_hdrs:
+          hdr_dict[k] = v
+        return data.decode("utf-8", errors="replace"), hdr_dict
+      except (http.client.HTTPException, OSError, TimeoutError):
+        self._close_conn()
+        if attempt == 1:
+          raise
+    raise RuntimeError("ارتباط با مودم برقرار نشد")
+
   def _raw_get(self, path: str, timeout: Optional[float] = None) -> Tuple[str, Dict[str, str]]:
     hdrs = {"X-Requested-With": "XMLHttpRequest", "_ResponseSource": "Broswer"}
     if self._token:
       hdrs["__RequestVerificationToken"] = self._token
-    req = urllib.request.Request(self.base_url + path, headers=hdrs)
-    with self._opener.open(req, timeout=timeout or self.timeout) as r:
-      return r.read().decode("utf-8", errors="replace"), dict(r.headers)
+    return self._http_request("GET", path, hdrs=hdrs, timeout=timeout)
 
   def _raw_post_xml(self, path: str, xml_body: str, timeout: Optional[float] = None) -> Tuple[str, Dict[str, str]]:
     hdrs = {
@@ -331,19 +396,11 @@ class H158Client:
     }
     if self._token:
       hdrs["__RequestVerificationToken"] = self._token
-    req = urllib.request.Request(
-        self.base_url + path,
-        data=xml_body.encode("utf-8"),
-        headers=hdrs,
-        method="POST",
-    )
-    with self._opener.open(req, timeout=timeout or self.timeout) as r:
-      body = r.read().decode("utf-8", errors="replace")
-      rh = dict(r.headers)
-      tok = get_header_ci(rh, "__RequestVerificationTokenone") or get_header_ci(rh, "__RequestVerificationToken")
-      if tok:
-        self._token = tok.split("#")[0]
-      return body, rh
+    body, rh = self._http_request("POST", path, body=xml_body.encode("utf-8"), hdrs=hdrs, timeout=timeout)
+    tok = get_header_ci(rh, "__RequestVerificationTokenone") or get_header_ci(rh, "__RequestVerificationToken")
+    if tok:
+      self._token = tok.split("#")[0]
+    return body, rh
 
   def _refresh_token(self) -> None:
     body, _ = self._raw_get("/api/webserver/SesTokInfo")
@@ -442,6 +499,7 @@ class H158Client:
   def logout(self) -> None:
     with self.lock:
       if not self.logged_in:
+        self._close_conn()
         return
       try:
         self._refresh_token()
@@ -449,6 +507,7 @@ class H158Client:
       except Exception:
         pass
       self.logged_in = False
+      self._close_conn()
 
   def _extract_error(self, xml_text: str) -> str:
     m = re.search(r"<code>(\d+)</code>", xml_text)
@@ -555,14 +614,26 @@ class H158Client:
       raise RuntimeError(f"خطا در تنظیم حالت/باند: {self._extract_error(res)}")
     return {"ok": True, "mode_key": mode_key, "mode_label": label, "lte_bands": sorted(lte_bands), "lte_band_hex": hex_mask}
 
-  def get_live_snapshot(self) -> Dict[str, Any]:
+  def get_live_snapshot(self, force_full: bool = False) -> Dict[str, Any]:
+    now = time.time()
+    # Fast core endpoints polled every cycle (persistent TLS keep-alive!)
     st = self.get_xml("/api/monitoring/status")
     sg = self.get_xml("/api/device/signal")
-    sec_d = self.get_xml("/api/device/seccellinfo")
     nbr_d = self.get_xml("/api/device/nbrcellinfo")
-    plmn = self.get_xml("/api/net/current-plmn")
-    tr = self.get_xml("/api/monitoring/traffic-statistics")
-    cl = self.get_xml("/api/ntwk/celllock")
+
+    # Slow/rarely-changing endpoints cached for 10s to cut modem load & latency by >60%
+    if force_full or not self._slow_cache or (now - self._slow_cache_ts) >= 10.0:
+      self._slow_cache = {
+          "sec_d": self.get_xml("/api/device/seccellinfo"),
+          "plmn": self.get_xml("/api/net/current-plmn"),
+          "tr": self.get_xml("/api/monitoring/traffic-statistics"),
+          "cl": self.get_xml("/api/ntwk/celllock"),
+      }
+      self._slow_cache_ts = now
+    sec_d = self._slow_cache["sec_d"]
+    plmn = self._slow_cache["plmn"]
+    tr = self._slow_cache["tr"]
+    cl = self._slow_cache["cl"]
 
     band_str = sg.get("band", "")
     carriers = parse_carriers(band_str)

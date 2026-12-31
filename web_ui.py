@@ -16,11 +16,11 @@ HTML_PAGE = r"""<!doctype html>
 }
 :root{
   --bg:#060b16;
-  --panel:rgba(15,23,42,.82);
-  --panel-solid:#0f172a;
-  --panel2:rgba(24,35,62,.85);
+  --panel:#0e1629;
+  --panel-solid:#0e1629;
+  --panel2:#15203a;
   --border:rgba(99,130,196,.20);
-  --border-hi:rgba(56,189,248,.45);
+  --border-hi:rgba(56,189,248,.48);
   --text:#f1f5ff;
   --muted:#8fa1c4;
   --accent:#3b82f6;
@@ -29,17 +29,14 @@ HTML_PAGE = r"""<!doctype html>
   --ok:#38bdf8;
   --warn:#f59e0b;
   --bad:#ef4444;
-  --radius:18px;
-  --shadow:0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+  --radius:16px;
+  --shadow:0 8px 24px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100vh}
+html,body{margin:0;padding:0;min-height:100vh;scroll-behavior:auto}
 body{
-  background:
-    radial-gradient(900px 500px at 88% -8%,rgba(16,185,129,.14),transparent 60%),
-    radial-gradient(800px 500px at 8% 4%,rgba(59,130,246,.16),transparent 58%),
-    radial-gradient(700px 500px at 50% 105%,rgba(34,211,238,.10),transparent 62%),
-    var(--bg);
+  background-color:var(--bg);
+  background-image:linear-gradient(160deg,#081226 0%,#060b16 48%,#07111e 100%);
   color:var(--text);
   font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;
   line-height:1.6;
@@ -55,7 +52,7 @@ button,input,select{font-family:inherit;font-size:.92rem}
 .topbar{
   display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
   background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-  padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px);
+  padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);contain:layout style;
 }
 .brand{display:flex;align-items:center;gap:13px}
 .brand-logo{
@@ -97,7 +94,7 @@ button,input,select{font-family:inherit;font-size:.92rem}
 .tabs{
   display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin-bottom:16px;
   background:var(--panel);border:1px solid var(--border);border-radius:16px;
-  backdrop-filter:blur(12px);box-shadow:var(--shadow);
+  box-shadow:var(--shadow);contain:layout style;
 }
 .tab{
   flex:1;min-width:130px;background:transparent;border:1px solid transparent;color:var(--muted);
@@ -114,7 +111,7 @@ button,input,select{font-family:inherit;font-size:.92rem}
 /* Cards & layout */
 .card{
   background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-  padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px;backdrop-filter:blur(14px);
+  padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px;contain:layout style;
 }
 .card h2,.card h3{margin:0 0 14px;font-size:1rem;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .grid{display:grid;gap:14px}
@@ -128,7 +125,7 @@ button,input,select{font-family:inherit;font-size:.92rem}
 /* Graphical Antenna Tower Cards */
 .antenna-card{
   background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-  padding:18px 20px;box-shadow:var(--shadow);backdrop-filter:blur(14px);
+  padding:18px 20px;box-shadow:var(--shadow);contain:layout style;
   display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
 }
 .antenna-card::before{
@@ -149,8 +146,8 @@ button,input,select{font-family:inherit;font-size:.92rem}
 .tower-bars{display:flex;align-items:flex-end;gap:7px;height:86px;padding:4px 2px}
 .tower-bars .bar{
   width:15px;border-radius:6px 6px 3px 3px;
-  background:rgba(148,163,184,.13);border:1px solid rgba(148,163,184,.18);
-  transition:all .38s cubic-bezier(.22,1,.36,1);
+  background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.18);
+  transition:background-color .2s,border-color .2s;
 }
 .tower-bars .bar:nth-child(1){height:26%}
 .tower-bars .bar:nth-child(2){height:44%}
@@ -160,22 +157,18 @@ button,input,select{font-family:inherit;font-size:.92rem}
 .tower-bars.nr .bar.active{
   background:linear-gradient(180deg,#34d399 0%,#059669 100%);
   border-color:rgba(110,231,183,.75);
-  box-shadow:0 0 18px rgba(16,185,129,.45);
 }
 .tower-bars.lte .bar.active{
   background:linear-gradient(180deg,#38bdf8 0%,#2563eb 100%);
   border-color:rgba(125,211,252,.72);
-  box-shadow:0 0 16px rgba(56,189,248,.38);
 }
 .tower-bars.warn .bar.active{
   background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);
   border-color:rgba(253,224,71,.7);
-  box-shadow:0 0 14px rgba(245,158,11,.35);
 }
 .tower-bars.bad .bar.active{
   background:linear-gradient(180deg,#f87171 0%,#dc2626 100%);
   border-color:rgba(252,165,165,.7);
-  box-shadow:0 0 14px rgba(239,68,68,.35);
 }
 .tower-stats{text-align:left;direction:ltr}
 .tower-stats .big-db{font-size:2rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -188,7 +181,7 @@ button,input,select{font-family:inherit;font-size:.92rem}
 /* Radial Gauge */
 .hero-score{
   background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-  padding:16px 18px;box-shadow:var(--shadow);backdrop-filter:blur(14px);
+  padding:16px 18px;box-shadow:var(--shadow);contain:layout style;
   display:flex;align-items:center;gap:16px;
 }
 .gauge-svg-wrap{position:relative;width:138px;height:138px;flex-shrink:0}
@@ -228,7 +221,8 @@ button,input,select{font-family:inherit;font-size:.92rem}
   padding:9px 15px;border-radius:11px;cursor:pointer;font-weight:700;font-size:.88rem;
   transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
-.btn:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.btn:hover{border-color:var(--accent2)}
+.btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.primary{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.28)}
 .btn.success{background:linear-gradient(135deg,#059669,#10b981);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(16,185,129,.25)}
@@ -247,7 +241,7 @@ label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:5px;font-w
 /* Alerts */
 .alert{
   border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:600;font-size:.89rem;
-  border:1px solid;display:none;backdrop-filter:blur(10px);
+  border:1px solid;display:none;
 }
 .alert.show{display:block}
 .alert.danger{background:rgba(239,68,68,.13);border-color:rgba(239,68,68,.48);color:#fecaca}
@@ -305,7 +299,7 @@ svg.spark{width:100%;height:78px;background:#080e1c;border:1px solid var(--borde
 .login-wrap{max-width:460px;margin:8vh auto;padding:18px}
 .login-card{
   background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:28px;
-  box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(18px);
+  box-shadow:0 20px 50px rgba(0,0,0,.48);
 }
 .toast{
   position:fixed;bottom:20px;left:20px;background:#0d162b;border:1px solid var(--accent2);
@@ -765,6 +759,24 @@ svg.spark{width:100%;height:78px;background:#080e1c;border:1px solid var(--borde
 <script>
 const $ = id => document.getElementById(id);
 let liveTimer = null, optTimer = null, keepAliveTimer = null;
+let liveInFlight = false, loggedIn = false;
+let lockLoadedAt = 0, labLoadedAt = 0, lastLogCount = 0;
+let _htmlCache = Object.create(null);
+let _textCache = Object.create(null);
+function setHtml(id, html){
+  if(_htmlCache[id] === html) return;
+  _htmlCache[id] = html;
+  const el = $(id); if(el) el.innerHTML = html;
+}
+function setText(id, txt){
+  const s = String(txt);
+  if(_textCache[id] === s) return;
+  _textCache[id] = s;
+  const el = $(id); if(el) el.textContent = s;
+}
+function setCls(id, cls){
+  const el = $(id); if(el && el.className !== cls) el.className = cls;
+}
 let lastSnap = null, supportedBands = [], selectedBands = new Set(), activeTab = 'dash';
 let hist = {nrSinr:[], lteSinr:[], bw:[]};
 let peaks = {score:null, nrSinr:null, lteSinr:null, nrRsrp:null};
@@ -866,33 +878,47 @@ async function doLogin(){
 }
 
 async function doLogout(){
-  clearInterval(liveTimer); clearInterval(optTimer); clearInterval(keepAliveTimer);
+  loggedIn = false;
+  clearTimeout(liveTimer); clearInterval(optTimer); clearInterval(keepAliveTimer);
+  liveTimer=null; optTimer=null; keepAliveTimer=null;
+  _htmlCache = Object.create(null); _textCache = Object.create(null);
   try{ await api('/api/logout',{}); }catch(e){}
   $('appView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
 }
 
+function scheduleNextLive(ms){
+  clearTimeout(liveTimer);
+  if(!loggedIn) return;
+  liveTimer = setTimeout(()=>{ if(!document.hidden && loggedIn) refreshLive(); else scheduleNextLive(2000); }, ms);
+}
+
 async function initAfterLogin(){
+  loggedIn = true;
   try{
     const meta = await api('/api/meta');
     supportedBands = meta.supported_bands || [1,3,7,8,40,41,42];
     const sel = $('apiSelect'); sel.innerHTML='';
     (meta.endpoints||[]).forEach(ep=>{ const o=document.createElement('option'); o.value=ep; o.textContent=ep; sel.appendChild(o); });
     renderBandButtons();
-    await Promise.all([refreshLive(), loadLockState(), loadOptState(), loadLab()]);
+    await refreshLive();
+    loadLockState(); loadOptState(); loadLab();
   }catch(e){ toast(e.message, true); }
-  clearInterval(liveTimer);
-  liveTimer = setInterval(refreshLive, 2500);
 }
 
 function showTab(name){
+  if(activeTab === name) return;
   activeTab = name;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
   ['dash','finder','opt','lock','lab'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
-  if(name==='lock') loadLockState();
-  if(name==='lab') loadLab();
+  if(lastSnap && (name==='dash' || name==='finder')) renderLiveUI(lastSnap);
+  const now = Date.now();
+  if(name==='lock' && now-lockLoadedAt>15000) loadLockState();
+  if(name==='lab' && now-labLoadedAt>15000) loadLab();
   if(name==='opt') loadOptState();
 }
+
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && loggedIn && !liveInFlight) refreshLive(); });
 
 function playBeep(score){
   if(!beepOn) return;
@@ -915,136 +941,142 @@ async function wake5G(){
 }
 
 async function refreshLive(){
+  if(liveInFlight || !loggedIn) return;
+  liveInFlight = true;
   try{
     const d = await api('/api/live');
     lastSnap = d;
+    if(d.nr.sinr_num!=null){ hist.nrSinr.push(d.nr.sinr_num); if(hist.nrSinr.length>24) hist.nrSinr.shift(); }
+    if(d.lte.sinr_num!=null){ hist.lteSinr.push(d.lte.sinr_num); if(hist.lteSinr.length>24) hist.lteSinr.shift(); }
+    hist.bw.push(d.total_bw_mhz||0); if(hist.bw.length>24) hist.bw.shift();
     const sc = d.score;
-    const bars4 = d.signal_icon || 0;
-    const bars5 = d.is_5g_active ? (d.signal_icon_nr || 0) : 0;
+    if(peaks.score===null || sc.score>peaks.score) peaks.score = sc.score;
+    if(d.nr.sinr_num!=null && (peaks.nrSinr===null || d.nr.sinr_num>peaks.nrSinr)) peaks.nrSinr = d.nr.sinr_num;
+    if(d.lte.sinr_num!=null && (peaks.lteSinr===null || d.lte.sinr_num>peaks.lteSinr)) peaks.lteSinr = d.lte.sinr_num;
+    if(d.nr.rsrp_num!=null && (peaks.nrRsrp===null || d.nr.rsrp_num>peaks.nrRsrp)) peaks.nrRsrp = d.nr.rsrp_num;
+    renderLiveUI(d);
+    if(activeTab==='finder') playBeep(sc.score);
+  }catch(e){ console.warn(e); }
+  finally{
+    liveInFlight = false;
+    scheduleNextLive(activeTab==='finder' ? 1800 : 2800);
+  }
+}
 
-    // Top bar mini antennas
-    setMiniBars('topBars4', bars4, bars4>=3?'on-4g':(bars4===2?'on-warn':'on-bad'));
-    setMiniBars('topBars5', bars5, bars5>=3?'on-5g':(bars5>=1?'on-warn':''));
-    $('topLbl5').style.color = bars5>0 ? '#6ee7b7' : '#64748b';
-    $('pillBw').textContent = (d.total_bw_mhz||0)+' MHz';
-    const rrcActive = d.rrc_status==='1';
-    $('rrcDot').className = 'dot'+(rrcActive?' live':'');
-    $('rrcTxt').textContent = rrcActive ? 'متصل فعال' : 'بیکار (Idle)';
+function renderLiveUI(d){
+  const sc = d.score;
+  const bars4 = d.signal_icon || 0;
+  const bars5 = d.is_5g_active ? (d.signal_icon_nr || 0) : 0;
 
-    // Interference alert banner
-    const ga = $('globalAlert');
-    if(d.interference_alert){
-      ga.textContent = '⚠️ '+d.interference_alert.message;
-      ga.className = 'alert show '+d.interference_alert.level;
-    }else{
-      ga.className = 'alert';
-    }
+  // Always update tiny topbar status (cheap!)
+  setMiniBars('topBars4', bars4, bars4>=3?'on-4g':(bars4===2?'on-warn':'on-bad'));
+  setMiniBars('topBars5', bars5, bars5>=3?'on-5g':(bars5>=1?'on-warn':''));
+  $('topLbl5').style.color = bars5>0 ? '#6ee7b7' : '#64748b';
+  setText('pillBw', (d.total_bw_mhz||0)+' MHz');
+  const rrcActive = d.rrc_status==='1';
+  setCls('rrcDot', 'dot'+(rrcActive?' live':''));
+  setText('rrcTxt', rrcActive ? 'متصل فعال' : 'بیکار (Idle)');
 
-    // Radial gauge
+  // Interference alert banner
+  if(d.interference_alert){
+    setText('globalAlert', '⚠️ '+d.interference_alert.message);
+    setCls('globalAlert', 'alert show '+d.interference_alert.level);
+  }else{
+    setCls('globalAlert', 'alert');
+  }
+
+  // Only update DOM of the VISIBLE tab — zero offscreen repaints!
+  if(activeTab==='dash'){
     const circ = 314.16;
-    $('gaugeArc').style.strokeDashoffset = (circ - (circ * Math.max(0,Math.min(100,sc.score))/100)).toFixed(2);
-    $('dashScore').textContent = sc.score;
-    $('dashScore').className = 'gauge-val '+sc.color;
-    $('dashGrade').textContent = sc.grade;
-    $('dashOp').textContent = 'اپراتور: '+(d.operator||d.plmn||'-');
-    $('dashCellMeta').textContent = 'eNB: '+(d.enb_id||'-')+' | PCI: '+(d.pci||'-');
-    $('dashTraffic').textContent = `کل مصرف: ↓${d.traffic.dl_total_mb}MB ↑${d.traffic.ul_total_mb}MB`;
+    const off = (circ - (circ * Math.max(0,Math.min(100,sc.score))/100)).toFixed(2);
+    if($('gaugeArc').style.strokeDashoffset !== off) $('gaugeArc').style.strokeDashoffset = off;
+    setText('dashScore', sc.score);
+    setCls('dashScore', 'gauge-val '+sc.color);
+    setText('dashGrade', sc.grade);
+    setText('dashOp', 'اپراتور: '+(d.operator||d.plmn||'-'));
+    setText('dashCellMeta', 'eNB: '+(d.enb_id||'-')+' | PCI: '+(d.pci||'-'));
+    setText('dashTraffic', `کل مصرف: ↓${d.traffic.dl_total_mb}MB ↑${d.traffic.ul_total_mb}MB`);
 
-    // Hero 5G Antenna
     setTowerBars('bars5g', bars5, barThemeFromScore(bars5, true));
-    $('nrBadge').textContent = d.is_5g_active ? '5G NSA' : '5G OFF';
-    $('nrBadge').className = 'ant-badge '+(d.is_5g_active?'nr':'off');
-    $('nrRsrpHero').textContent = d.nr.rsrp || '—';
-    $('nrRsrpHero').className = 'big-db '+colorForRsrp(d.nr.rsrp_num);
-    $('nrSinrHero').innerHTML = 'SINR: <b class="'+colorForSinr(d.nr.sinr_num,true)+'">'+(d.nr.sinr||'—')+'</b>';
-    $('nrBarsTxt').textContent = bars5+' / 5 خط آنتن';
-    $('nrPciFoot').textContent = d.nr.pci || '-';
-    $('nrRsrqFoot').textContent = d.nr.rsrq || '-';
-    $('nrRankFoot').textContent = d.nr.rank || '-';
-    $('nrCqiFoot').textContent = d.nr.cqi || '-';
+    setText('nrBadge', d.is_5g_active ? '5G NSA' : '5G OFF');
+    setCls('nrBadge', 'ant-badge '+(d.is_5g_active?'nr':'off'));
+    setText('nrRsrpHero', d.nr.rsrp || '—');
+    setCls('nrRsrpHero', 'big-db '+colorForRsrp(d.nr.rsrp_num));
+    setHtml('nrSinrHero', 'SINR: <b class="'+colorForSinr(d.nr.sinr_num,true)+'">'+(d.nr.sinr||'—')+'</b>');
+    setText('nrBarsTxt', bars5+' / 5 خط آنتن');
+    setText('nrPciFoot', d.nr.pci || '-');
+    setText('nrRsrqFoot', d.nr.rsrq || '-');
+    setText('nrRankFoot', d.nr.rank || '-');
+    setText('nrCqiFoot', d.nr.cqi || '-');
 
-    // Hero 4G Antenna
     setTowerBars('bars4g', bars4, barThemeFromScore(bars4, false));
-    $('lteBadge').textContent = d.band_info || 'LTE';
-    $('lteRsrpHero').textContent = d.lte.rsrp || '—';
-    $('lteRsrpHero').className = 'big-db '+colorForRsrp(d.lte.rsrp_num);
-    $('lteSinrHero').innerHTML = 'SINR: <b class="'+colorForSinr(d.lte.sinr_num,false)+'">'+(d.lte.sinr||'—')+'</b>';
-    $('lteBarsTxt').textContent = bars4+' / 5 خط آنتن';
-    $('ltePciFoot').textContent = d.pci || '-';
-    $('lteRsrqFoot').textContent = d.lte.rsrq || '-';
-    $('lteRssiFoot').textContent = d.lte.rssi || '-';
-    $('lteCqiFoot').textContent = (d.lte.cqi0||'-')+(d.lte.cqi1?'/'+d.lte.cqi1:'');
+    setText('lteBadge', d.band_info || 'LTE');
+    setText('lteRsrpHero', d.lte.rsrp || '—');
+    setCls('lteRsrpHero', 'big-db '+colorForRsrp(d.lte.rsrp_num));
+    setHtml('lteSinrHero', 'SINR: <b class="'+colorForSinr(d.lte.sinr_num,false)+'">'+(d.lte.sinr||'—')+'</b>');
+    setText('lteBarsTxt', bars4+' / 5 خط آنتن');
+    setText('ltePciFoot', d.pci || '-');
+    setText('lteRsrqFoot', d.lte.rsrq || '-');
+    setText('lteRssiFoot', d.lte.rssi || '-');
+    setText('lteCqiFoot', (d.lte.cqi0||'-')+(d.lte.cqi1?'/'+d.lte.cqi1:''));
 
-    // CA visual bar
-    $('caSummary').textContent = (d.total_bw_mhz||0)+' MHz • '+(d.ca_count||0)+' CA';
-    const cb = $('caBar');
+    setText('caSummary', (d.total_bw_mhz||0)+' MHz • '+(d.ca_count||0)+' CA');
+    let caHtml = '';
     if((d.carriers||[]).length){
       const tot = Math.max(1, d.total_bw_mhz || d.carriers.length*20);
-      cb.innerHTML = d.carriers.map(c=>{
+      caHtml = d.carriers.map(c=>{
         const m = parseFloat(c.bw)||20;
         const flex = Math.max(0.8, m/tot*10);
         return `<div class="ca-seg ${c.is_nr?'nr':'lte'}" style="flex:${flex.toFixed(2)}">${c.band} ${c.bw} ${c.earfcn?'@'+c.earfcn:''}</div>`;
       }).join('');
     }else{
-      cb.innerHTML = '<div style="color:var(--muted);font-size:.86rem">اطلاعات تجمیع فرکانس در دسترس نیست.</div>';
+      caHtml = '<div style="color:var(--muted);font-size:.86rem">اطلاعات تجمیع فرکانس در دسترس نیست.</div>';
     }
+    setHtml('caBar', caHtml);
 
-    $('mNrBw').textContent = d.nr.dl_bw || '—';
-    $('mNrEarfcn').textContent = 'ARFCN: '+(d.nr.earfcn||'—');
-    $('mNrMcs').textContent = (d.nr.dl_mcs||'—').replace(/NRmcsDownCarrier1Code0:/,'DL ').replace(/\s*NRmcsDownCarrier1Code1:NA/,'');
-    $('mNrBler').textContent = 'UL: '+(d.nr.ul_mcs||'—').replace(/NRmcsUpCarrier1:/,'')+' | BLER: '+(d.nr.bler||'—');
-    $('mLteBw').textContent = d.lte.dl_bw || '—';
-    $('mLteEarfcn').textContent = 'EARFCN: '+(d.earfcn_dl||'—');
-    $('mLteMcs').textContent = (d.lte.dl_mcs||'—').replace(/mcsDownCarrier1Code0:/,'C0:').replace(/mcsDownCarrier1Code1:/,'C1:');
-    $('mLteTm').textContent = 'TM: '+(d.lte.transmode||'—')+' | TAC: '+(d.tac||'—');
+    setText('mNrBw', d.nr.dl_bw || '—');
+    setText('mNrEarfcn', 'ARFCN: '+(d.nr.earfcn||'—'));
+    setText('mNrMcs', (d.nr.dl_mcs||'—').replace(/NRmcsDownCarrier1Code0:/,'DL ').replace(/\s*NRmcsDownCarrier1Code1:NA/,''));
+    setText('mNrBler', 'UL: '+(d.nr.ul_mcs||'—').replace(/NRmcsUpCarrier1:/,'')+' | BLER: '+(d.nr.bler||'—'));
+    setText('mLteBw', d.lte.dl_bw || '—');
+    setText('mLteEarfcn', 'EARFCN: '+(d.earfcn_dl||'—'));
+    setText('mLteMcs', (d.lte.dl_mcs||'—').replace(/mcsDownCarrier1Code0:/,'C0:').replace(/mcsDownCarrier1Code1:/,'C1:'));
+    setText('mLteTm', 'TM: '+(d.lte.transmode||'—')+' | TAC: '+(d.tac||'—'));
 
-    // Sparklines
-    if(d.nr.sinr_num!=null){ hist.nrSinr.push(d.nr.sinr_num); if(hist.nrSinr.length>24) hist.nrSinr.shift(); }
-    if(d.lte.sinr_num!=null){ hist.lteSinr.push(d.lte.sinr_num); if(hist.lteSinr.length>24) hist.lteSinr.shift(); }
-    hist.bw.push(d.total_bw_mhz||0); if(hist.bw.length>24) hist.bw.shift();
     drawSpark('spNrSinr', hist.nrSinr, -10, 30, '#10b981');
     drawSpark('spLteSinr', hist.lteSinr, -18, 25, '#38bdf8');
     drawSpark('spBw', hist.bw, 0, 180, '#22d3ee');
 
-    // Neighbors
-    $('nbrBody').innerHTML = (d.nbr_lte||[]).length
+    const nbrHtml = (d.nbr_lte||[]).length
       ? d.nbr_lte.map(n=>`<tr><td><b>${n.band}</b></td><td class="num">${n.earfcn}</td><td class="num">${n.pci}</td><td class="num">${n.rsrp}</td><td class="num">${n.rsrq}</td><td class="num">${n.rssi}</td></tr>`).join('')
       : '<tr><td colspan="6" style="color:var(--muted)">دکل همسایه‌ای گزارش نشده است.</td></tr>';
-
-    $('tipsList').innerHTML = (sc.tips||[]).map(t=>`<li style="margin-bottom:6px">${t}</li>`).join('');
-    $('infoMini').innerHTML = `
+    setHtml('nbrBody', nbrHtml);
+    setHtml('tipsList', (sc.tips||[]).map(t=>`<li style="margin-bottom:6px">${t}</li>`).join(''));
+    setHtml('infoMini', `
       <div><b>Cell ID:</b> <span class="num">${d.cell_id||'-'}</span></div>
       <div><b>TAC:</b> <span class="num">${d.tac||'-'}</span></div>
       <div><b>DNS v4:</b> <span class="num">${(d.dns.ipv4||[]).join(', ')||'-'}</span></div>
       <div><b>قفل دکل:</b> ${d.celllock.status==='2'?'قفل‌شده':'آزاد'}</div>
-    `;
-
-    // Position Finder
-    if(peaks.score===null || sc.score>peaks.score) peaks.score = sc.score;
-    if(d.nr.sinr_num!=null && (peaks.nrSinr===null || d.nr.sinr_num>peaks.nrSinr)) peaks.nrSinr = d.nr.sinr_num;
-    if(d.lte.sinr_num!=null && (peaks.lteSinr===null || d.lte.sinr_num>peaks.lteSinr)) peaks.lteSinr = d.lte.sinr_num;
-    if(d.nr.rsrp_num!=null && (peaks.nrRsrp===null || d.nr.rsrp_num>peaks.nrRsrp)) peaks.nrRsrp = d.nr.rsrp_num;
-
+    `);
+  }else if(activeTab==='finder'){
     setTowerBars('fbars5g', bars5, barThemeFromScore(bars5, true));
     setTowerBars('fbars4g', bars4, barThemeFromScore(bars4, false));
-    $('fNrBadge').textContent = d.is_5g_active ? (bars5+'/5') : 'OFF';
-    $('fNrBadge').className = 'ant-badge '+(d.is_5g_active?'nr':'off');
-    $('fLteBadge').textContent = bars4+'/5';
-    $('fNrSinr').textContent = d.nr.sinr || '—'; $('fNrSinr').className='big-db '+colorForSinr(d.nr.sinr_num,true);
-    $('fNrRsrp').textContent = 'RSRP: '+(d.nr.rsrp||'—');
-    $('fNrSinrPeak').textContent = 'Best SINR: '+(peaks.nrSinr!=null?peaks.nrSinr+' dB':'—');
-    $('fLteSinr').textContent = d.lte.sinr || '—'; $('fLteSinr').className='big-db '+colorForSinr(d.lte.sinr_num,false);
-    $('fLteRsrp').textContent = 'RSRP: '+(d.lte.rsrp||'—');
-    $('fLteSinrPeak').textContent = 'Best SINR: '+(peaks.lteSinr!=null?peaks.lteSinr+' dB':'—');
-    $('fScore').textContent = sc.score; $('fScore').className='finder-big '+sc.color;
-    $('fScorePeak').textContent = 'Best: '+peaks.score;
-    $('fBwVal').textContent = (d.total_bw_mhz||0)+' MHz';
-    $('fCaTxt').textContent = (d.ca_count||0)+' Carriers Active';
-    $('fPciVal').textContent = (d.pci||'—')+' / '+(d.nr.pci||'—');
-    $('fRankTxt').textContent = 'NR Rank: '+(d.nr.rank||'—');
-
-    if(activeTab==='finder') playBeep(sc.score);
-  }catch(e){ console.warn(e); }
+    setText('fNrBadge', d.is_5g_active ? (bars5+'/5') : 'OFF');
+    setCls('fNrBadge', 'ant-badge '+(d.is_5g_active?'nr':'off'));
+    setText('fLteBadge', bars4+'/5');
+    setText('fNrSinr', d.nr.sinr || '—'); setCls('fNrSinr', 'big-db '+colorForSinr(d.nr.sinr_num,true));
+    setText('fNrRsrp', 'RSRP: '+(d.nr.rsrp||'—'));
+    setText('fNrSinrPeak', 'Best SINR: '+(peaks.nrSinr!=null?peaks.nrSinr+' dB':'—'));
+    setText('fLteSinr', d.lte.sinr || '—'); setCls('fLteSinr', 'big-db '+colorForSinr(d.lte.sinr_num,false));
+    setText('fLteRsrp', 'RSRP: '+(d.lte.rsrp||'—'));
+    setText('fLteSinrPeak', 'Best SINR: '+(peaks.lteSinr!=null?peaks.lteSinr+' dB':'—'));
+    setText('fScore', sc.score); setCls('fScore', 'finder-big '+sc.color);
+    setText('fScorePeak', 'Best: '+peaks.score);
+    setText('fBwVal', (d.total_bw_mhz||0)+' MHz');
+    setText('fCaTxt', (d.ca_count||0)+' Carriers Active');
+    setText('fPciVal', (d.pci||'—')+' / '+(d.nr.pci||'—'));
+    setText('fRankTxt', 'NR Rank: '+(d.nr.rank||'—'));
+  }
 }
 
 function resetPeaks(){ peaks={score:null,nrSinr:null,lteSinr:null,nrRsrp:null}; toast('رکوردهای مکان‌یاب ریست شد.'); }
@@ -1080,8 +1112,12 @@ async function loadOptState(){
     $('optBar').style.width = s.progress_pct+'%';
     $('optStartBtn').classList.toggle('hidden', s.running);
     $('optStopBtn').classList.toggle('hidden', !s.running);
-    $('optLogs').textContent = (s.logs||[]).join('\n') || 'منتظر شروع اسکن...';
-    $('optLogs').scrollTop = $('optLogs').scrollHeight;
+    const logs = s.logs||[];
+    if(logs.length !== lastLogCount){
+      lastLogCount = logs.length;
+      $('optLogs').textContent = logs.join('\n') || 'منتظر شروع اسکن...';
+      $('optLogs').scrollTop = $('optLogs').scrollHeight;
+    }
     optResults = s.results || []; optActiveRank = s.active_rank; renderOptTable();
     if(!s.running && optTimer){ clearInterval(optTimer); optTimer=null; }
   }catch(e){}
@@ -1134,6 +1170,7 @@ function selectPresetBands(arr){ selectedBands = new Set(arr.filter(b=>supported
 async function loadLockState(){
   try{
     const j = await api('/api/lock/state');
+    lockLoadedAt = Date.now();
     $('modeSelect').value = j.net_mode.mode_key;
     selectedBands = new Set(j.net_mode.lte_bands || []);
     renderBandButtons();
@@ -1166,6 +1203,7 @@ async function unlockAllCells(){ try{ await api('/api/lock/cell/unlock',{}); toa
 async function loadLab(){
   try{
     const j = await api('/api/lab/state');
+    labLoadedAt = Date.now();
     $('apnBody').innerHTML = (j.profiles.profiles||[]).map(p=>`<tr><td>${p.index}</td><td>${p.name}</td><td class="num">${p.apn||'(خالی)'}</td><td>${p.iptype==='2'?'v4+v6':p.iptype}</td><td>${p.is_active?'<span class="pill g5">فعال</span>':`<button class="btn sm" onclick="useApn('${p.index}')">فعال‌سازی</button>`}</td></tr>`).join('');
     const r2=(j.wifi.radios||[]).find(x=>x.index==='0'), r5=(j.wifi.radios||[]).find(x=>x.index==='5');
     if(r2){ $('wCh2').value=r2.channel; $('wBw2').value=r2.bandwidth; }
