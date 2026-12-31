@@ -175,7 +175,7 @@ class ArFinderActivity : AppCompatActivity(), SensorEventListener {
     private fun showTowerDialog() {
         val inp = EditText(this).apply {
             hint = "زاویه قطب‌نما (0-360) مثلاً 145"
-            setText(overlay.towerBearingDeg?.toInt()?.toString() ?: "")
+            setText(this@ArFinderActivity.overlay.towerBearingDeg?.toInt()?.toString() ?: "")
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
         AlertDialog.Builder(this)
