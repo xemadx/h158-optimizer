@@ -3,6 +3,7 @@ __pycache__/
 *.pyo
 .env
 *.log
+dist/
 backup_baseline.json
 last_scan_results.json
 .DS_Store
