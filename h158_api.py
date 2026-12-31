@@ -316,7 +316,7 @@ class H158Client:
     self._token = ""
 
   def _raw_get(self, path: str, timeout: Optional[float] = None) -> Tuple[str, Dict[str, str]]:
-    hdrs = {"X-Requested-With": "XMLHttpRequest"}
+    hdrs = {"X-Requested-With": "XMLHttpRequest", "_ResponseSource": "Broswer"}
     if self._token:
       hdrs["__RequestVerificationToken"] = self._token
     req = urllib.request.Request(self.base_url + path, headers=hdrs)
@@ -327,6 +327,7 @@ class H158Client:
     hdrs = {
         "Content-Type": "application/xml",
         "X-Requested-With": "XMLHttpRequest",
+        "_ResponseSource": "Broswer",
     }
     if self._token:
       hdrs["__RequestVerificationToken"] = self._token
@@ -459,6 +460,7 @@ class H158Client:
         "100001": "پارامتر نامعتبر است (100001)",
         "100002": "این API روی این فریمور پشتیبانی نمی‌شود (100002)",
         "100003": "دسترسی رد شد یا مسیر موجود نیست (100003)",
+        "100011": "فیلتر رشته‌های خاص فریمور مقدار ورودی را رد کرد (100011) — در برخی فریمورها مثل C1636 باید از صفحه developermode/lockband خود مودم استفاده کنید.",
         "125002": "نشست منقضی شده است (125002)",
         "125003": "توکن CSRF نامعتبر است (125003)",
         "9003": "مقدار واردشده توسط مودم/ریجن پذیرفته نشد (9003)",
@@ -613,8 +615,24 @@ class H158Client:
 
     endc = st.get("EndcStatus") == "1"
     nr_icon = int(parse_num(st.get("SignalIconNr")) or 0)
-    is_5g = endc or bool(sg.get("nrrsrp")) or st.get("CurrentNetworkTypeEx") == "1011" and endc
+    lte_icon = int(parse_num(st.get("SignalIcon")) or 0)
+    is_5g = endc or bool(sg.get("nrrsrp")) or (st.get("CurrentNetworkTypeEx") == "1011" and endc)
+    # Fallback bar calculation from RSRP if modem icon is 0 while RSRP is reported
+    if nr_icon == 0 and nr_rsrp_num is not None:
+      nr_icon = 5 if nr_rsrp_num >= -80 else (4 if nr_rsrp_num >= -90 else (3 if nr_rsrp_num >= -100 else (2 if nr_rsrp_num >= -110 else 1)))
+    if lte_icon == 0 and rsrp_num is not None:
+      lte_icon = 5 if rsrp_num >= -80 else (4 if rsrp_num >= -90 else (3 if rsrp_num >= -100 else (2 if rsrp_num >= -110 else 1)))
     band_num = int(parse_num(sg.get("bandInfo")) or 0)
+
+    # Secondary carrier totals
+    sec_lte_bw = sum(parse_total_bw_mhz(x.get("bw", "")) for x in lte_sec)
+    sec_nr_bw = sum(parse_total_bw_mhz(x.get("bw", "")) for x in nr_sec)
+
+    # Parse clean MCS numbers
+    dl_mcs_raw = sg.get("dl_mcs", "")
+    ul_mcs_raw = sg.get("ul_mcs", "")
+    nr_dl_mcs_raw = sg.get("nrdlmcs", "")
+    nr_ul_mcs_raw = sg.get("nrulmcs", "")
 
     return {
         "timestamp": time.time(),
@@ -625,8 +643,9 @@ class H158Client:
         "endc_raw": st.get("EndcStatus", "0"),
         "endc_restricted": st.get("endcRestrictedStatus", "0"),
         "is_5g_active": is_5g,
-        "signal_icon": int(parse_num(st.get("SignalIcon")) or 0),
+        "signal_icon": lte_icon,
         "signal_icon_nr": nr_icon,
+        "max_signal": int(parse_num(st.get("maxsignal")) or 5),
         "rrc_status": sg.get("rrc_status", "0"),
         "operator": OPERATOR_NAMES.get(plmn.get("Numeric", ""), plmn.get("FullName", "")),
         "plmn": plmn.get("Numeric", ""),
@@ -635,6 +654,8 @@ class H158Client:
         "band_num": band_num,
         "carriers": carriers,
         "total_bw_mhz": total_bw,
+        "sec_lte_bw_mhz": sec_lte_bw,
+        "sec_nr_bw_mhz": sec_nr_bw,
         "ca_count": len(carriers),
         "pci": serving_pci,
         "enb_id": sg.get("enodeb_id", ""),
@@ -656,8 +677,8 @@ class H158Client:
             "cqi_num": lte_cqi_num,
             "dl_bw": sg.get("dlbandwidth", ""),
             "ul_bw": sg.get("ulbandwidth", ""),
-            "dl_mcs": sg.get("dl_mcs", ""),
-            "ul_mcs": sg.get("ul_mcs", ""),
+            "dl_mcs": dl_mcs_raw,
+            "ul_mcs": ul_mcs_raw,
             "tx_power": sg.get("txpower", ""),
             "transmode": sg.get("transmode", ""),
         },
@@ -676,8 +697,8 @@ class H158Client:
             "rank_num": nr_rank_num,
             "cqi": sg.get("nrcqi0", ""),
             "cqi_num": nr_cqi_num,
-            "dl_mcs": sg.get("nrdlmcs", ""),
-            "ul_mcs": sg.get("nrulmcs", ""),
+            "dl_mcs": nr_dl_mcs_raw,
+            "ul_mcs": nr_ul_mcs_raw,
             "bler": sg.get("nrbler", ""),
             "tx_power": sg.get("nrtxpower", ""),
         },

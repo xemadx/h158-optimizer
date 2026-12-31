@@ -80,6 +80,19 @@ class Handler(BaseHTTPRequestHandler):
     try:
       if p in ("/", "/index.html"):
         return self._send_html(HTML_PAGE)
+      if p == "/fonts/Vazirmatn.woff2":
+        fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Vazirmatn.woff2")
+        if os.path.exists(fp):
+          with open(fp, "rb") as f:
+            raw = f.read()
+          self.send_response(200)
+          self.send_header("Content-Type", "font/woff2")
+          self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+          self.send_header("Content-Length", str(len(raw)))
+          self.end_headers()
+          self.wfile.write(raw)
+          return
+        return self._send_json({"error": "Font missing"}, 404)
       if p == "/api/detect":
         return self._send_json({"url": probe_modem_ip()})
       if p == "/api/meta":
@@ -194,8 +207,8 @@ class Handler(BaseHTTPRequestHandler):
 
       if p == "/api/lock/cell/add":
         c = STATE.require_client()
-        c.add_manual_cell(str(body["type"]), int(body["band"]), int(body["pci"]), int(body["tac"]), int(body["cid"]))
         c.set_celllock_switch(True)
+        c.add_manual_cell(str(body["type"]), int(body["band"]), int(body["pci"]), int(body["tac"]), int(body["cid"]))
         if body.get("activate", True):
           c.activate_celllock()
         return self._send_json({"ok": True})
