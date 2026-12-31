@@ -514,6 +514,7 @@ svg.spark{width:100%;height:78px;background:#080e1c;border:1px solid var(--borde
       <h2>
         <span>مکان‌یاب زنده مودم (یافتن بهترین پنجره و زاویه)</span>
         <span class="row">
+          <button class="btn sm primary" onclick="openArFinder()">📡 جهت‌یاب AR 3D (دوربین)</button>
           <button class="btn sm" id="beepBtn" onclick="toggleBeep()">🔊 صدای راهنما: خاموش</button>
           <button class="btn sm success" id="keepAliveBtn" onclick="keepAliveLoopToggle()">بیدار نگه داشتن 5G: خاموش</button>
           <button class="btn sm" onclick="resetPeaks()">ریست رکوردها</button>
@@ -929,6 +930,14 @@ function playBeep(score){
   }catch(e){}
 }
 function toggleBeep(){ beepOn=!beepOn; $('beepBtn').textContent=(beepOn?'🔊 صدای راهنما: روشن':'🔊 صدای راهنما: خاموش'); }
+async function openArFinder(){
+  if(window.AndroidBridge){
+    try{ await api('/api/ar/open', {}); }
+    catch(e){ toast(e.message, true); }
+  }else{
+    toast('جهت‌یاب AR 3D با دوربین و قطب‌نما مخصوص اپلیکیشن اندروید (APK) است!');
+  }
+}
 function keepAliveLoopToggle(){
   if(keepAliveTimer){ clearInterval(keepAliveTimer); keepAliveTimer=null; $('keepAliveBtn').textContent='بیدار نگه داشتن 5G: خاموش'; }
   else{ wake5G(); keepAliveTimer=setInterval(()=>api('/api/wake',{}).catch(()=>{}), 4000); $('keepAliveBtn').textContent='بیدار نگه داشتن 5G: روشن'; }

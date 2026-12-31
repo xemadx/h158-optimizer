@@ -1,6 +1,7 @@
 package com.xemadx.h158optimizer
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -18,8 +19,6 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private val executor = Executors.newCachedThreadPool()
-    @Volatile private var client: H158ApiClient? = null
-    @Volatile private var optimizer: OptimizerEngine? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,18 +81,24 @@ class MainActivity : AppCompatActivity() {
                     val host = body.optString("host").ifEmpty { H158ApiClient.probeModemIp() ?: "https://192.168.70.1" }
                     val user = body.optString("username", "Admin")
                     val pwd = body.optString("password", "")
-                    client?.logout()
+                    SharedSession.client?.logout()
                     val c = H158ApiClient(host)
                     val res = c.login(user, pwd)
-                    client = c
-                    optimizer = OptimizerEngine(applicationContext, c)
+                    SharedSession.client = c
+                    SharedSession.optimizer = OptimizerEngine(applicationContext, c)
                     200 to res.toString()
                 }
                 p == "/api/logout" -> {
-                    optimizer?.stop()
-                    client?.logout()
-                    client = null
-                    optimizer = null
+                    SharedSession.optimizer?.stop()
+                    SharedSession.client?.logout()
+                    SharedSession.client = null
+                    SharedSession.optimizer = null
+                    200 to JSONObject().put("ok", true).toString()
+                }
+                p == "/api/ar/open" -> {
+                    runOnUiThread {
+                        startActivity(Intent(this@MainActivity, ArFinderActivity::class.java))
+                    }
                     200 to JSONObject().put("ok", true).toString()
                 }
                 p == "/api/meta" -> {
@@ -166,6 +171,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun requireClient(): H158ApiClient = client?.takeIf { it.loggedIn } ?: throw RuntimeException("ابتدا وارد مودم شوید.")
-    private fun requireOpt(): OptimizerEngine = optimizer ?: throw RuntimeException("ابتدا وارد مودم شوید.")
+    private fun requireClient(): H158ApiClient = SharedSession.client?.takeIf { it.loggedIn } ?: throw RuntimeException("ابتدا وارد مودم شوید.")
+    private fun requireOpt(): OptimizerEngine = SharedSession.optimizer ?: throw RuntimeException("ابتدا وارد مودم شوید.")
 }
